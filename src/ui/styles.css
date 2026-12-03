@@ -35,7 +35,9 @@ body {
   margin: 0;
   background: var(--bg);
   color: var(--fg);
-  font: 13px/1.4 system-ui, sans-serif;
+  font:
+    13px/1.4 system-ui,
+    sans-serif;
 }
 
 .popup {
@@ -135,6 +137,20 @@ main {
 
 .row.moving {
   background: var(--moving);
+}
+
+/* The drag image for several tabs; only rendered for the moment the browser snapshots it. */
+.drag-ghost {
+  position: fixed;
+  top: -1000px;
+  left: 0;
+  padding: 0;
+  background: var(--bg);
+  border: 1px solid var(--border);
+}
+
+.drag-ghost .row.more {
+  color: var(--muted);
 }
 
 .count,
