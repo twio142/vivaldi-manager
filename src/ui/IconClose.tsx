@@ -1,7 +1,7 @@
-import type { ComponentChildren } from "preact";
+import type { ComponentChildren } from 'preact';
 
 /** A row's icon that turns into a close button while the row is hovered. */
-export function IconClose({ label, onClose, children }: { label: string; onClose: () => void; children: ComponentChildren }) {
+export function IconClose({ label, onClose, children }: { label: string, onClose: () => void, children: ComponentChildren }) {
   return (
     <span class="icon-close">
       {children}
@@ -11,7 +11,7 @@ export function IconClose({ label, onClose, children }: { label: string; onClose
         title={label}
         aria-label={label}
         // Never takes focus, so keys keep going to the list.
-        onMouseDown={(e) => e.preventDefault()}
+        onMouseDown={e => e.preventDefault()}
         onClick={(e) => {
           e.stopPropagation();
           onClose();

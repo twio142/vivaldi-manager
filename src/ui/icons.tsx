@@ -1,6 +1,11 @@
 // Line icons on a 28-unit grid. The viewBox is cropped to the drawn area so they fill their box.
 
-const stroke = { stroke: "currentColor", "stroke-width": 1.2, "stroke-linecap": "round", "stroke-linejoin": "round" } as const;
+const stroke = {
+  'stroke': 'currentColor',
+  'stroke-width': 1.2,
+  'stroke-linecap': 'round',
+  'stroke-linejoin': 'round',
+} as const;
 
 export function TabsIcon() {
   return (

@@ -4,9 +4,9 @@
 
 export interface Match {
   /** Higher is better. Only meaningful for comparing matches of the same query. */
-  score: number;
+  score: number
   /** Indexes of the matched characters in the text, ascending. */
-  positions: number[];
+  positions: number[]
 }
 
 const CHAR = 16;
@@ -20,14 +20,19 @@ const isUpper = (c: string) => c !== c.toLowerCase() && c === c.toUpperCase();
 
 /** Start of a word: text start, after a separator, or a camelCase hump. */
 function isWordStart(text: string, i: number): boolean {
-  if (i === 0) return true;
+  if (i === 0)
+    return true;
   const prev = text[i - 1]!;
   const cur = text[i]!;
-  return !isAlnum(prev) ? isAlnum(cur) : isLower(prev) && isUpper(cur);
+  return !isAlnum(prev)
+    ? isAlnum(cur)
+    : isLower(prev) && isUpper(cur);
 }
 
 function matchTerm(term: string, text: string): Match | null {
-  const haystack = /\p{Lu}/u.test(term) ? text : text.toLowerCase();
+  const haystack = /\p{Lu}/u.test(term)
+    ? text
+    : text.toLowerCase();
 
   // Forward: where the earliest complete match ends.
   let qi = 0;
@@ -38,7 +43,8 @@ function matchTerm(term: string, text: string): Match | null {
       break;
     }
   }
-  if (end === -1) return null;
+  if (end === -1)
+    return null;
 
   // Backward from there: the latest start, which gives the tightest window.
   let start = end;
@@ -61,9 +67,12 @@ function matchTerm(term: string, text: string): Match | null {
   let prev = -1;
   for (const p of positions) {
     score += CHAR;
-    if (prev !== -1 && p === prev + 1) score += CONSECUTIVE;
-    else if (prev !== -1) score -= Math.min(p - prev - 1, MAX_GAP_PENALTY);
-    if (isWordStart(text, p)) score += WORD_START;
+    if (prev !== -1 && p === prev + 1)
+      score += CONSECUTIVE;
+    else if (prev !== -1)
+      score -= Math.min(p - prev - 1, MAX_GAP_PENALTY);
+    if (isWordStart(text, p))
+      score += WORD_START;
     prev = p;
   }
   // Earlier matches win ties: "git" ranks "GitHub" above "Digital".
@@ -73,14 +82,19 @@ function matchTerm(term: string, text: string): Match | null {
 
 export function fuzzyMatch(query: string, text: string): Match | null {
   const terms = query.trim().split(/\s+/).filter(Boolean);
-  if (terms.length === 0) return { score: 0, positions: [] };
+  if (terms.length === 0)
+    return { score: 0, positions: [] };
   let score = 0;
   const positions = new Set<number>();
   for (const term of terms) {
     const match = matchTerm(term, text);
-    if (!match) return null;
+    if (!match)
+      return null;
     score += match.score;
     for (const p of match.positions) positions.add(p);
   }
-  return { score, positions: [...positions].sort((a, b) => a - b) };
+  return {
+    score,
+    positions: [...positions].sort((a, b) => a - b),
+  };
 }

@@ -1,19 +1,19 @@
-import { defineConfig } from "vitest/config";
+import { defineConfig } from 'vitest/config';
 
 export default defineConfig({
   // Extension pages load assets relative to the page, not from the site root.
-  base: "./",
+  base: './',
   oxc: {
-    jsx: { runtime: "automatic", importSource: "preact" },
+    jsx: { runtime: 'automatic', importSource: 'preact' },
   },
   build: {
-    outDir: "dist",
+    outDir: 'dist',
     emptyOutDir: true,
     rolldownOptions: {
-      input: { popup: "popup.html" },
+      input: { popup: 'popup.html' },
     },
   },
   test: {
-    include: ["src/**/*.test.ts"],
+    include: ['src/**/*.test.ts'],
   },
 });
