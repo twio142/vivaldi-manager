@@ -183,6 +183,15 @@
     return { pages, found };
   }
 
+  // A chrome.tabs tab's ext_id, which Vivaldi's move call targets tabs by; from Vivaldi's tab list if the tab has none yet.
+  function extIdOf(sel, tab) {
+    try {
+      const id = JSON.parse(tab.vivExtData || "{}").ext_id;
+      if (id) return id;
+    } catch (_) { /* fall through */ }
+    return sel.getPages(myWindowId).find((p) => p.id === tab.id)?.vivExtData?.ext_id || null;
+  }
+
   // The same pages as an Immutable.js List, which Vivaldi's page functions take.
   const pageList = (sel, ids) => sel.getPages(myWindowId).filter((p) => ids.includes(p.id));
 
@@ -345,7 +354,17 @@
     }
     try {
       log("move", tabIds, "to the end of workspace", want, placeholder ? "(placeholder)" : "");
-      await move({ tabIds, target: "last", tweaks: ["do-not-reparent"], workspaceId: want || "window" });
+      try {
+        // The same tweaks as Vivaldi's own moveToWorkspace.
+        await move({ tabIds, target: "last", tweaks: ["do-not-reparent", "allow-pin-mix"], workspaceId: want || "window" });
+      } catch (err) {
+        // Vivaldi sometimes refuses "last" into an empty workspace, seemingly for tabs from a workspace that isn't on
+        // screen. A move next to a tab works there, so try again next to the placeholder, as moveTabs would.
+        const anchor = placeholder && extIdOf(sel, placeholder);
+        if (!(err instanceof RequestError) || !anchor) throw err;
+        log("refused, moving", tabIds, "next to the placeholder", anchor);
+        await move({ tabIds, target: anchor, tweaks: ["below", "do-not-reparent"], workspaceId: want || 0 });
+      }
     } finally {
       if (placeholder) await chrome.tabs.remove(placeholder.id).catch(() => {});
     }
